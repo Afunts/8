@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src https: http:; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Запуск встраиваний</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202b3c;
+      --muted: #637087;
+      --line: #dce3ed;
+      --paper: #ffffff;
+      --canvas: #f3f6fb;
+      --blue: #245fcb;
+      --blue-dark: #174da9;
+      --red: #9e3030;
+      --red-bg: #fff1ef;
+      --green: #176b49;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 85% 0%, rgba(36, 95, 203, .09), transparent 36rem),
+        var(--canvas);
+    }
+
+    main {
+      width: min(900px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: clamp(28px, 7vw, 68px) 0 56px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.3rem);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 16px 0 26px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .panel {
+      padding: clamp(18px, 4vw, 30px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 18px 48px rgba(30, 51, 83, .08);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-weight: 750;
+    }
+
+    .hint {
+      margin: -2px 0 12px;
+      color: var(--muted);
+      font-size: .91rem;
+      line-height: 1.5;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      padding: 15px 16px;
+      border: 1px solid #cbd5e3;
+      border-radius: 12px;
+      outline: none;
+      background: #fbfcff;
+      color: #1d2a3b;
+      font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(36, 95, 203, .14);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 10px 17px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:focus-visible, summary:focus-visible {
+      outline: 3px solid rgba(36, 95, 203, .38);
+      outline-offset: 2px;
+    }
+
+    .primary {
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .primary:hover { background: var(--blue-dark); }
+
+    .secondary {
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .secondary:hover { background: #f5f7fb; }
+
+    .security-note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid #f1c5bd;
+      border-radius: 12px;
+      background: var(--red-bg);
+      color: #692b27;
+      font-size: .92rem;
+      line-height: 1.55;
+    }
+
+    .security-note strong { color: #782c26; }
+
+    details {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8faff;
+    }
+
+    summary {
+      color: #34435a;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    details p, details ul {
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+
+    details ul { padding-left: 20px; }
+
+    code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: #e9eef7;
+      color: #253752;
+      overflow-wrap: anywhere;
+    }
+
+    .results {
+      margin-top: 26px;
+    }
+
+    .results-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 18px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    #status {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .entry-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: 12px;
+    }
+
+    .entry {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+
+    .entry-copy { min-width: 0; }
+    .entry-title { margin: 0 0 5px; font-weight: 750; overflow-wrap: anywhere; }
+    .entry-detail { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+    .entry.error { border-color: #efc3bf; background: #fff9f8; }
+    .entry.error .entry-title { color: var(--red); }
+    .entry .open-button { flex: 0 0 auto; min-height: 38px; padding: 7px 12px; }
+
+    .empty-state {
+      margin: 0;
+      padding: 19px;
+      border: 1px dashed #cbd5e3;
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    dialog {
+      width: min(1000px, calc(100% - 28px));
+      height: min(760px, calc(100% - 28px));
+      max-width: none;
+      max-height: none;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #d7deea;
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 24px 90px rgba(12, 24, 44, .28);
+    }
+
+    dialog::backdrop { background: rgba(14, 24, 40, .68); }
+
+    .modal-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      display: flex;
+      min-height: 60px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px 10px 19px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-title {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      font-size: 1rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .close-button {
+      display: grid;
+      width: 40px;
+      min-height: 40px;
+      flex: 0 0 auto;
+      place-items: center;
+      padding: 0;
+      border-color: var(--line);
+      background: #fff;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .separate-button {
+      min-height: 40px;
+      padding: 7px 11px;
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .separate-button:hover { background: #f5f7fb; }
+
+    .frame-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #f4f6fa;
+    }
+
+    .frame-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    .loading-note {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      width: fit-content;
+      max-width: calc(100% - 24px);
+      margin: auto;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .94);
+      color: var(--muted);
+      font-size: .82rem;
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      main { width: min(100% - 20px, 900px); padding-top: 28px; }
+      .panel { border-radius: 15px; }
+      textarea { min-height: 165px; }
+      .actions button { flex: 1 1 130px; }
+      .entry { align-items: center; }
+      dialog { width: calc(100% - 16px); height: calc(100% - 16px); border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Локальный запуск</p>
+    <h1>Окна для встраиваний</h1>
+    <p class="intro">Вставьте адрес страницы или HTML-код одного iframe в каждую непустую строку. Нажмите «Запустить», чтобы проверить записи и открыть первое корректное встраивание.</p>
+
+    <section class="panel" aria-labelledby="editor-label">
+      <label id="editor-label" for="embed-input">Код или адрес — по одному в строке</label>
+      <p class="hint">Поддерживаются обычные адреса http/https и строки вида &lt;iframe src="…" title="…"&gt;&lt;/iframe&gt;.</p>
+      <textarea id="embed-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-hint" placeholder="https://example.com/embed&#10;&lt;iframe width=&quot;100%&quot; height=&quot;100%&quot; scrolling=&quot;no&quot; frameborder=&quot;0&quot; title=&quot;Пример&quot; name=&quot;example&quot; allowfullscreen src=&quot;https://example.com/embed&quot; style=&quot;border:0;overflow:hidden;display:block&quot;&gt;&lt;/iframe&gt;"></textarea>
+      <span id="editor-hint" hidden>Одна ссылка или один iframe на каждой непустой строке.</span>
+      <div class="actions">
+        <button class="primary" id="run-button" type="button">Запустить</button>
+        <button class="secondary" id="open-all-button" type="button">Открыть весь iframe-код во вкладках</button>
+        <button class="secondary" id="clear-button" type="button">Очистить</button>
+      </div>
+
+      <aside class="security-note" role="note">
+        <strong>Важно:</strong> в сообщениях этой задачи опубликованы данные доступа VK. Отзовите или обновите их в настройках VK до использования. Не сохраняйте активные токены и секреты в этом HTML-файле и не отправляйте их другим людям.
+      </aside>
+
+      <details>
+        <summary>Какие ограничения включены и как разрешить нужное</summary>
+        <p>Вставляйте полный тег iframe целиком в одну строку. Страница загружает его src и сохраняет title, name, scrolling, allowfullscreen и явно указанные разрешения из allow. Скрипты разрешены для совместимости, а формы, всплывающие окна и доступ к исходному домену по умолчанию запрещены. Камера, микрофон, геолокация и автовоспроизведение включаются только если они указаны в allow.</p>
+        <p>Разрешения браузерных функций задаются в полном теге iframe через <code>allow</code>. Например, добавьте туда только нужные функции: <code>allow="camera; microphone"</code>. Страница распознаёт камеру, микрофон, геолокацию, автовоспроизведение и полноэкранный режим, и ограничивает разрешение сайтом из <code>src</code>.</p>
+        <ul>
+          <li>Для отправки форм добавьте <code>allow-forms</code> к значению <code>sandbox</code> в функции <code>makeDialog</code>.</li>
+          <li>Для всплывающих окон добавьте <code>allow-popups</code> к тому же значению.</li>
+        </ul>
+        <p>Разрешайте только то, что действительно нужно, и только доверенным страницам. Пара <code>allow-scripts</code> + <code>allow-same-origin</code> заметно ослабляет изоляцию; без крайней необходимости не включайте <code>allow-same-origin</code>.</p>
+      </details>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <h2 id="results-title">Записи</h2>
+        <p id="status" role="status" aria-live="polite">Здесь появится результат запуска.</p>
+      </div>
+      <div class="entry-list" id="entry-list">
+        <p class="empty-state">Пока ничего не запущено.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const input = document.getElementById("embed-input");
+      const runButton = document.getElementById("run-button");
+      const openAllButton = document.getElementById("open-all-button");
+      const clearButton = document.getElementById("clear-button");
+      const entryList = document.getElementById("entry-list");
+      const status = document.getElementById("status");
+      const sensitiveNames = new Set([
+        "access_token", "refresh_token", "token", "secret", "client_secret",
+        "sid", "auth_key", "api_key", "signature"
+      ]);
+      const supportedFeatures = new Set([
+        "camera", "microphone", "geolocation", "autoplay", "fullscreen"
+      ]);
+      let activeDialog = null;
+      let nextId = 0;
+
+      function parseEntry(line) {
+        let raw = line.trim();
+        if (!raw) throw new Error("Строка пустая.");
+
+        let title = "";
+        const attributes = {
+          name: "",
+          scrolling: "",
+          allowFullscreen: false,
+          allowedFeatures: []
+        };
+        if (raw.startsWith("<")) {
+          const parsed = new DOMParser().parseFromString(raw, "text/html");
+          const elements = Array.from(parsed.body.children);
+          if (elements.length !== 1 || elements[0].tagName !== "IFRAME" ||
+              elements[0].querySelector("iframe, script, object, embed")) {
+            throw new Error("Ожидается один iframe, без других HTML-элементов.");
+          }
+          const frame = elements[0];
+          raw = frame.getAttribute("src") || "";
+          title = frame.getAttribute("title") || "";
+          attributes.name = frame.getAttribute("name") || "";
+          attributes.allowFullscreen = frame.hasAttribute("allowfullscreen");
+          const scrolling = (frame.getAttribute("scrolling") || "").toLowerCase();
+          if (["auto", "yes", "no"].includes(scrolling)) attributes.scrolling = scrolling;
+          const allow = frame.getAttribute("allow") || "";
+          attributes.allowedFeatures = allow
+            .split(";")
+            .map((rule) => rule.trim().toLowerCase().split(/\s+/)[0])
+            .filter((feature) => supportedFeatures.has(feature));
+          if (!raw.trim()) throw new Error("В iframe не найден атрибут src.");
+        } else if (raw.includes("<") || raw.includes(">")) {
+          throw new Error("Не удалось разобрать HTML-код iframe.");
+        }
+
+        let url;
+        try {
+          url = new URL(raw.trim());
+        } catch {
+          throw new Error("Нужен полный адрес, начинающийся с http:// или https://.");
+        }
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          throw new Error("Разрешены только адреса http:// и https://.");
+        }
+        if (url.username || url.password) {
+          throw new Error("Не добавляйте имя пользователя или пароль прямо в адрес.");
+        }
+
+        const hasSensitiveQuery = Array.from(url.searchParams.keys())
+          .some((key) => sensitiveNames.has(key.toLowerCase()));
+        return { src: url.href, title, hasSensitiveQuery, attributes };
+      }
+
+      function addMessageCard(lineNumber, message) {
+        const card = document.createElement("article");
+        card.className = "entry error";
+        const copy = document.createElement("div");
+        copy.className = "entry-copy";
+        const heading = document.createElement("p");
+        heading.className = "entry-title";
+        heading.textContent = "Строка " + lineNumber + " — ошибка";
+        const detail = document.createElement("p");
+        detail.className = "entry-detail";
+        detail.textContent = message;
+        copy.append(heading, detail);
+        card.append(copy);
+        entryList.append(card);
+      }
+
+      function escapeAttribute(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function makeStandaloneDocument(item) {
+        const allowPolicy = item.attributes.allowedFeatures.length
+          ? item.attributes.allowedFeatures.map((feature) => feature + " 'src'").join("; ")
+          : "camera 'none'; microphone 'none'; geolocation 'none'; autoplay 'none'; fullscreen 'none'";
+        const title = item.title.trim() || "Встраивание";
+        const attributes = [
+          'width="100%"',
+          'height="100%"',
+          'frameborder="0"',
+          'title="' + escapeAttribute(title) + '"',
+          'sandbox="allow-scripts"',
+          'allow="' + escapeAttribute(allowPolicy) + '"',
+          'referrerpolicy="no-referrer"'
+        ];
+        if (item.attributes.name) {
+          attributes.push('name="' + escapeAttribute(item.attributes.name) + '"');
+        }
+        if (item.attributes.scrolling) {
+          attributes.push('scrolling="' + item.attributes.scrolling + '"');
+        }
+        if (item.attributes.allowFullscreen) attributes.push("allowfullscreen");
+        attributes.push('src="' + escapeAttribute(item.src) + '"');
+
+        return '<!doctype html><html lang="ru"><head><meta charset="utf-8">' +
+          '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta name="referrer" content="no-referrer">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; frame-src https: http:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
+          '<title>' + escapeAttribute(title) + '</title>' +
+          '<style>html,body{width:100%;height:100%;margin:0}iframe{display:block;width:100%;height:100%;border:0}</style>' +
+          '</head><body><iframe ' + attributes.join(" ") + '></iframe></body></html>';
+      }
+
+      function openStandaloneDocument(item, showBlockedMessage = true) {
+        const newWindow = window.open("about:blank", "_blank");
+        if (!newWindow) {
+          if (showBlockedMessage) {
+            window.alert("Браузер заблокировал новую вкладку. Разрешите всплывающие окна для этой страницы.");
+          }
+          return false;
+        }
+        newWindow.opener = null;
+        newWindow.document.open();
+        newWindow.document.write(makeStandaloneDocument(item));
+        newWindow.document.close();
+        return true;
+      }
+
+      function makeDialog(item, lineNumber, id) {
+        const dialog = document.createElement("dialog");
+        dialog.setAttribute("aria-labelledby", "modal-title-" + id);
+
+        const shell = document.createElement("div");
+        shell.className = "modal-shell";
+        const header = document.createElement("header");
+        header.className = "modal-head";
+        const heading = document.createElement("h2");
+        heading.className = "modal-title";
+        heading.id = "modal-title-" + id;
+        heading.textContent = item.title.trim() || "Встраивание · строка " + lineNumber;
+
+        const closeButton = document.createElement("button");
+        closeButton.className = "close-button";
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "Закрыть окно");
+        closeButton.title = "Закрыть";
+        closeButton.textContent = "×";
+
+        const openSeparateButton = document.createElement("button");
+        openSeparateButton.className = "separate-button";
+        openSeparateButton.type = "button";
+        openSeparateButton.textContent = "Открыть код отдельно";
+        openSeparateButton.addEventListener("click", () => {
+          openStandaloneDocument(item);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "modal-actions";
+        actions.append(openSeparateButton, closeButton);
+
+        const frameWrap = document.createElement("div");
+        frameWrap.className = "frame-wrap";
+        const frame = document.createElement("iframe");
+        frame.title = heading.textContent;
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.name = item.attributes.name;
+        if (item.attributes.scrolling) frame.setAttribute("scrolling", item.attributes.scrolling);
+        if (item.attributes.allowFullscreen) frame.setAttribute("allowfullscreen", "");
+        const allowPolicy = item.attributes.allowedFeatures.length
+          ? item.attributes.allowedFeatures.map((feature) => feature + " 'src'").join("; ")
+          : "camera 'none'; microphone 'none'; geolocation 'none'; autoplay 'none'; fullscreen 'none'";
+        frame.setAttribute("allow", allowPolicy);
+        frame.referrerPolicy = "no-referrer";
+        frame.loading = "eager";
+        frameWrap.append(frame);
+
+        const note = document.createElement("p");
+        note.className = "loading-note";
+        note.textContent = "Содержимое загружается с указанного сайта.";
+
+        header.append(heading, actions);
+        shell.append(header, frameWrap, note);
+        dialog.append(shell);
+        document.body.append(dialog);
+
+        closeButton.addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("close", () => {
+          frame.src = "about:blank";
+          if (activeDialog === dialog) activeDialog = null;
+        });
+
+        return {
+          dialog,
+          open() {
+            if (activeDialog && activeDialog !== dialog && activeDialog.open) {
+              activeDialog.close();
+            }
+            activeDialog = dialog;
+            frame.src = item.src;
+            dialog.showModal();
+            closeButton.focus();
+          }
+        };
+      }
+
+      function addValidCard(item, lineNumber, id) {
+        const card = document.createElement("article");
+        card.className = "entry";
+        const copy = document.createElement("div");
+        copy.className = "entry-copy";
+        const heading = document.createElement("p");
+        heading.className = "entry-title";
+        heading.textContent = item.title.trim() || "Встраивание · строка " + lineNumber;
+        const detail = document.createElement("p");
+        detail.className = "entry-detail";
+        detail.textContent = item.hasSensitiveQuery
+          ? "В адресе есть параметры, похожие на данные доступа. Проверьте и отзовите их."
+          : "Адрес проверен; iframe изолирован.";
+        copy.append(heading, detail);
+
+        const button = document.createElement("button");
+        button.className = "primary open-button";
+        button.type = "button";
+        button.textContent = "Открыть";
+        button.setAttribute("aria-label", "Открыть " + heading.textContent);
+        const modal = makeDialog(item, lineNumber, id);
+        button.addEventListener("click", modal.open);
+
+        card.append(copy, button);
+        entryList.append(card);
+        return modal;
+      }
+
+      function run() {
+        if (activeDialog && activeDialog.open) activeDialog.close();
+        document.querySelectorAll("dialog").forEach((dialog) => dialog.remove());
+        entryList.removeAttribute("aria-label");
+        entryList.replaceChildren();
+
+        const lines = input.value.split(/\r?\n/);
+        const nonEmpty = lines
+          .map((text, index) => ({ text, lineNumber: index + 1 }))
+          .filter((line) => line.text.trim().length > 0);
+
+        if (nonEmpty.length === 0) {
+          entryList.append(Object.assign(document.createElement("p"), {
+            className: "empty-state",
+            textContent: "Добавьте хотя бы одну ссылку или строку iframe."
+          }));
+          status.textContent = "Нет строк для запуска.";
+          return;
+        }
+
+        const validModals = [];
+        let validCount = 0;
+        for (const line of nonEmpty) {
+          try {
+            const item = parseEntry(line.text);
+            const id = ++nextId;
+            const modal = addValidCard(item, line.lineNumber, id);
+            validModals.push(modal);
+            validCount += 1;
+          } catch (error) {
+            addMessageCard(line.lineNumber, error instanceof Error ? error.message : "Неизвестная ошибка.");
+          }
+        }
+
+        const errorCount = nonEmpty.length - validCount;
+        status.textContent = "Корректно: " + validCount + " · с ошибками: " + errorCount + ".";
+        if (validCount === 0) {
+          entryList.setAttribute("aria-label", "Ошибки разбора");
+          return;
+        }
+        entryList.removeAttribute("aria-label");
+        validModals[0].open();
+      }
+
+      function openAllLinks() {
+        if (activeDialog && activeDialog.open) activeDialog.close();
+        document.querySelectorAll("dialog").forEach((dialog) => dialog.remove());
+        entryList.removeAttribute("aria-label");
+        entryList.replaceChildren();
+
+        const lines = input.value.split(/\r?\n/);
+        const nonEmpty = lines
+          .map((text, index) => ({ text, lineNumber: index + 1 }))
+          .filter((line) => line.text.trim().length > 0);
+
+        if (nonEmpty.length === 0) {
+          entryList.append(Object.assign(document.createElement("p"), {
+            className: "empty-state",
+            textContent: "Добавьте хотя бы одну ссылку или строку iframe."
+          }));
+          status.textContent = "Нет строк для открытия.";
+          return;
+        }
+
+        const items = [];
+        for (const line of nonEmpty) {
+          try {
+            const item = parseEntry(line.text);
+            addValidCard(item, line.lineNumber, ++nextId);
+            items.push(item);
+          } catch (error) {
+            addMessageCard(line.lineNumber, error instanceof Error ? error.message : "Неизвестная ошибка.");
+          }
+        }
+
+        const errorCount = nonEmpty.length - items.length;
+        if (items.length === 0) {
+          entryList.setAttribute("aria-label", "Ошибки разбора");
+          status.textContent = "Нет корректных адресов; с ошибками: " + errorCount + ".";
+          return;
+        }
+
+        if (items.some((item) => item.hasSensitiveQuery) &&
+            !window.confirm("В одном или нескольких адресах есть параметры, похожие на токены или другие данные доступа. Продолжить и открыть эти адреса во вкладках?")) {
+          status.textContent = "Открытие отменено. Корректно: " + items.length + " · с ошибками: " + errorCount + ".";
+          return;
+        }
+
+        let openedCount = 0;
+        for (const item of items) {
+          if (openStandaloneDocument(item, false)) openedCount += 1;
+        }
+        status.textContent = "Код iframe открыт во вкладках: " + openedCount + " из " + items.length +
+          " · с ошибками: " + errorCount + ".";
+        if (openedCount < items.length) {
+          window.alert("Браузер заблокировал часть вкладок. Разрешите всплывающие окна для этой страницы и нажмите кнопку ещё раз.");
+        }
+      }
+
+      function clearAll() {
+        if (activeDialog && activeDialog.open) activeDialog.close();
+        document.querySelectorAll("dialog").forEach((dialog) => dialog.remove());
+        input.value = "";
+        entryList.replaceChildren();
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Пока ничего не запущено.";
+        entryList.append(empty);
+        status.textContent = "Здесь появится результат запуска.";
+        input.focus();
+      }
+
+      runButton.addEventListener("click", run);
+      openAllButton.addEventListener("click", openAllLinks);
+      clearButton.addEventListener("click", clearAll);
+    })();
+  </script>
+</body>
+</html>
